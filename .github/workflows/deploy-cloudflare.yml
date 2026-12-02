@@ -38,6 +38,7 @@ jobs:
           node tests/calendar-three-months.mjs
           node tests/calendar-drag.mjs
           node tests/date-connections.mjs
+          node tests/task-date-connections.mjs
           node tests/linked-tasks.mjs
           node tests/independent-connections.mjs
           node tests/owner-crop-history.mjs
