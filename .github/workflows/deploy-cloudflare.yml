@@ -42,6 +42,7 @@ jobs:
           node tests/independent-connections.mjs
           node tests/owner-crop-history.mjs
           node tests/delete-overdue.mjs
+          node --experimental-vm-modules tests/delete-tasks.mjs
           node tests/deploy-cloudflare.mjs
       - name: Deploy code and preserve live settings
         env:
