@@ -4,7 +4,7 @@ const source=fs.readFileSync('worker.js','utf8');
 const assets=JSON.parse(source.split('const dashboardAssets=')[1].split('\nconst assetsBinding=')[0].replace(/;\s*$/,''));
 const raw=assets['/master-calendar-ui.js'].body;
 const repeat='data:text/javascript;base64,'+Buffer.from(assets['/repeat-schedule.js'].body).toString('base64');
-const ui=await import('data:text/javascript;base64,'+Buffer.from(raw.replace('/repeat-schedule.js?v=__APP_VERSION__',repeat)+`\nexport function testState(value){state=value;} export {taskDateConnections,eventConnectionKey,connectionChain};`).toString('base64'));
+const ui=await import('data:text/javascript;base64,'+Buffer.from(raw.replace('/repeat-schedule.js?v=__APP_VERSION__',repeat)+`\nexport function testState(value){state=value;} export {taskDateConnections,eventConnectionKey,connectionChain,scheduledEditButton,criticalView,unifiedWorkRow};`).toString('base64'));
 const crop={id:'north35',label:'North · Crop 35',room_id:'north',version:3,dates:{flower:{actual:'2026-10-17'}}};
 const rows=[{id:'m63',title:'Chop',source:'flower',days:63},...Array.from({length:5},(_,i)=>({id:'custom_shutdown'+i,title:'Reduce Temp and Humidity, Day '+(i+1)+' of 14',source:i?'custom_shutdown'+(i-1):'m63',days:i?1:-14,group_id:'north35'}))];
 const e={id:'north35:linked:custom_shutdown4',group_id:'north35',room_id:'north',connection_id:'custom_shutdown4',kind:'linked',date:'2026-12-09',title:'North · Crop 35 · Reduce Temp and Humidity, Day 5 of 14',status:'open'};
@@ -26,4 +26,6 @@ await ui.click({dataset:{masterPlan:crop.id,phase:'flower'},hasAttribute:()=>fal
 await ui.click({dataset:{},hasAttribute:key=>key==='data-all-date-connections'},c);assert.equal(title,'All date connections');assert.equal((fields.match(/data-date-connection=/g)||[]).length,rows.length);assert.match(fields,/id="dateConnections" open/);
 assert(!raw.includes('Edit crop timing'));assert(!raw.includes('Clone and veg dates are flexible preparation targets'));
 assert(assets['/app.js'].body.includes("querySelector('button[type=submit]').hidden=false"));
+const calendarCard=ui.criticalView(c,[e]);assert.match(calendarCard,/>Edit<\/button>/);assert.match(calendarCard,/>Date connections<\/button>/);assert.match(calendarCard,/data-date-connection="custom_shutdown4"/);
+const milestone={...e,kind:'milestone',offset:63,connection_id:undefined};assert.match(ui.unifiedWorkRow(c,milestone),/data-date-connection="m63">Edit/);assert.match(ui.scheduledEditButton(c,{...e,kind:'checklist',task_id:'daily1'}),/data-edit-task="daily1"/);assert.equal(ui.scheduledEditButton({...c,manager:false},e),'');
 console.log('PASS: flowering-task source chains/dates, all connection links, exact scope, direct source/offset edits, completed/override explanations and contextual crop-date wording.');
